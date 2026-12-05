@@ -164,23 +164,18 @@ describe("components/widgets/glances", () => {
     expect(screen.getByText("20")).toBeInTheDocument();
   });
 
-  it("formats uptime into translated day/hour labels", () => {
-    useSWR.mockReturnValue({
-      data: {
-        cpu: { total: 1 },
-        load: { min15: 1 },
-        mem: { available: 1, total: 1, percent: 1 },
-        fs: [],
-        sensors: [],
-        uptime: "1 days, 00:00:00",
-      },
-      error: undefined,
-    });
+  it.each([
+    ["23:59:59", "23glances.hours"],
+    ["1 day, 0:00:00", "1glances.days 0glances.hours"],
+    ["1 day, 23:59:59", "1glances.days 23glances.hours"],
+    ["2 days, 0:00:00", "2glances.days 0glances.hours"],
+  ])("formats uptime %s into translated day/hour labels", (uptime, expected) => {
+    useSWR.mockReturnValue({ data: { uptime }, error: undefined });
 
-    renderWithProviders(<Glances options={{ uptime: true, url: "http://glances" }} />, {
+    renderWithProviders(<Glances options={{ cpu: false, mem: false, uptime: true, url: "http://glances" }} />, {
       settings: { target: "_self" },
     });
 
-    expect(screen.getByText("1glances.days 00glances.hours")).toBeInTheDocument();
+    expect(screen.getByText(expected)).toBeInTheDocument();
   });
 });
